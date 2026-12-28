@@ -1,92 +1,171 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101c2c">
-<title>Mini City Tycoon</title>
+<title>Mini City Tycoon 2.1</title>
 <style>
-:root{--bg:#101c2c;--panel:#17283b;--panel2:#20364d;--gold:#ffd166;--mint:#66e0b5;--white:#f4f7fb;--muted:#9fb0c3;--line:#34506a}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0d1827,#14283b 55%,#102032);color:var(--white);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+:root{--bg:#101c2c;--panel:#17283b;--gold:#ffd166;--mint:#66e0b5;--white:#f4f7fb;--muted:#9fb0c3}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#0d1827,#14283b 55%,#102032);color:var(--white);font-family:system-ui,sans-serif;min-height:100vh}
 button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.app{max-width:900px;margin:auto;padding:env(safe-area-inset-top) 12px calc(18px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;justify-content:space-between;padding:14px 2px 10px;gap:8px}
-.brand{font-weight:900;letter-spacing:.7px;font-size:17px}.brand span{color:var(--mint)}
-.pill{background:#20364d;border:1px solid #3b5872;border-radius:14px;padding:8px 10px;font-size:12px;color:#dce8f4}
+.app{max-width:900px;margin:auto;padding:env(safe-area-inset-top) 12px 25px}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 2px}
+.brand{font-weight:900;font-size:17px}.brand span{color:var(--mint)}
+.pill{background:#20364d;border:1px solid #3b5872;border-radius:14px;padding:8px 10px;font-size:12px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .stat{background:linear-gradient(145deg,#213951,#17283b);border:1px solid #34506a;border-radius:15px;padding:10px}
-.stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.7px}
+.stat small{display:block;color:var(--muted);font-size:10px}
 .stat strong{font-size:17px;color:var(--gold);display:block;margin-top:3px}
-.city-wrap{background:linear-gradient(180deg,#7fb9c3 0%,#b7d7cb 35%,#4f806f 100%);border:4px solid #263f53;border-radius:22px;overflow:hidden;position:relative;box-shadow:0 16px 36px #0005}
+.city-wrap{background:#527e6b;border:4px solid #263f53;border-radius:22px;overflow:hidden;position:relative}
 .city-top{position:absolute;z-index:2;left:10px;right:10px;top:9px;display:flex;justify-content:space-between;pointer-events:none}
 .city-tag{background:#122437d9;border:1px solid #ffffff44;border-radius:11px;padding:6px 9px;font-size:11px;font-weight:700}
-canvas{width:100%;height:auto;display:block;touch-action:manipulation}
-.hint{font-size:11px;color:#263e4a;text-align:center;padding:6px 0 9px;font-weight:700}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 8px}
-.section-head h2{font-size:14px;margin:0}.muted{color:var(--muted);font-size:11px}
+canvas{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+.hint{text-align:center;color:#b6d2c9;font-size:11px;padding:8px}
+.section-head{display:flex;justify-content:space-between;margin:14px 2px 8px}
+.section-head h2{font-size:14px;margin:0}
+.muted{color:var(--muted);font-size:11px}
 .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .action{background:linear-gradient(160deg,#27425a,#1a2e43);border:1px solid #3a5872;border-radius:14px;padding:10px 3px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:68px}
-.action .ico{font-size:22px}.action b{font-size:11px}.action:active,.card:active{transform:scale(.98)}
+.action .ico{font-size:22px}.action b{font-size:11px}
 .panel{margin-top:12px;background:#17283b;border:1px solid #304a64;border-radius:18px;padding:12px}
-.panel-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.panel-title b{font-size:14px}
+.panel-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.panel-title b{font-size:14px}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.card{background:#20364d;border:1px solid #3a5670;border-radius:14px;padding:10px;display:flex;gap:9px;align-items:center;text-align:left;min-width:0}
-.card .emoji{font-size:29px;width:39px;text-align:center}.card .info{min-width:0;flex:1}.card strong{display:block;font-size:12px}.card small{display:block;color:#aebfd0;font-size:10px;margin-top:3px}.card .price{color:var(--gold);font-weight:800;font-size:11px;white-space:nowrap}
-.card:disabled{opacity:.42;filter:grayscale(.6)}
-.progress{height:7px;background:#30465b;border-radius:9px;overflow:hidden;margin-top:7px}.progress i{display:block;height:100%;background:linear-gradient(90deg,#59d6ac,#b6ed9e);width:0}
-.footer{color:#8298ad;font-size:10px;text-align:center;padding:13px 5px}
-.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#f4f7fb;color:#17283b;border-radius:13px;padding:11px 15px;font-weight:800;font-size:12px;box-shadow:0 8px 30px #0005;transition:.2s;z-index:10;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
-.modal-bg{position:fixed;inset:0;background:#06111dcc;display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}.modal-bg.show{display:flex}
-.modal{background:#17283b;border:1px solid #45627d;border-radius:22px 22px 17px 17px;padding:17px;width:min(560px,100%);max-height:82vh;overflow:auto}
-.modal h3{margin:0 0 5px;font-size:18px}.modal p{color:#b1c2d2;font-size:12px;line-height:1.5}
-.modal-actions{display:flex;gap:8px;margin-top:13px}.primary{background:linear-gradient(135deg,#f7c85d,#f19b43);color:#182538;font-weight:900;border-radius:12px;padding:11px 14px;flex:1}.secondary{background:#2a4057;border:1px solid #49637c;border-radius:12px;padding:11px 14px}
-.topright{display:flex;gap:6px}
-@media(min-width:650px){.app{padding-left:20px;padding-right:20px}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.city-wrap{max-width:690px;margin:auto}.stats{max-width:690px;margin-left:auto;margin-right:auto}.actions{max-width:690px;margin:auto}}
+.card{background:#20364d;border:1px solid #3a5670;border-radius:14px;padding:10px;display:flex;gap:8px;align-items:center;text-align:left;min-width:0}
+.card .emoji{font-size:27px;width:34px;text-align:center}
+.card .info{min-width:0;flex:1}
+.card strong{display:block;font-size:12px}
+.card small{display:block;color:#aebfd0;font-size:10px;margin-top:3px}
+.card .price{color:var(--gold);font-weight:800;font-size:11px}
+.card:disabled{opacity:.4}
+.progress{height:7px;background:#30465b;border-radius:9px;overflow:hidden;margin-top:7px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#59d6ac,#b6ed9e);width:0}
+.footer{color:#8298ad;font-size:10px;text-align:center;padding:15px}
+.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#f4f7fb;color:#17283b;border-radius:13px;padding:11px 15px;font-weight:800;font-size:12px;transition:.2s;z-index:30;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-bg{position:fixed;inset:0;background:#06111dcc;display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
+.modal-bg.show{display:flex}
+.modal{background:#17283b;border:1px solid #45627d;border-radius:22px;padding:18px;width:min(560px,100%);max-height:82vh;overflow:auto}
+.modal h3{margin:0 0 12px;font-size:18px}
+.modal p{color:#b1c2d2;font-size:13px;line-height:1.5;margin:8px 0}
+.modal-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.primary{background:linear-gradient(135deg,#f7c85d,#f19b43);color:#182538;font-weight:900;border-radius:12px;padding:12px;flex:1}
+.secondary{background:#2a4057;border:1px solid #49637c;border-radius:12px;padding:12px;flex:1}
+.confirm-price{font-size:24px;font-weight:900;color:var(--gold);text-align:center;margin:15px}
+@media(min-width:650px){
+.app{padding-left:20px;padding-right:20px}
+.cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.city-wrap{max-width:690px;margin:auto}
+.stats,.actions{max-width:690px;margin-left:auto;margin-right:auto}
+}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
- <div class="brand">🏙️ MINI CITY <span>TYCOON</span></div>
- <div class="topright"><button class="pill" id="langBtn">🇻🇳 VI</button><button class="pill" id="saveBtn">💾</button></div>
+<div class="brand">🏙️ MINI CITY <span>TYCOON</span></div>
+<div>
+<button class="pill" id="langBtn">🇻🇳 VI</button>
+<button class="pill" id="saveBtn">💾</button>
+</div>
 </header>
+
 <div class="stats">
- <div class="stat"><small id="moneyLabel">💰 Tiền mặt</small><strong id="money">1.000</strong></div>
- <div class="stat"><small id="incomeLabel">📈 Thu nhập/phút</small><strong id="income">0</strong></div>
- <div class="stat"><small id="levelLabel">⭐ Cấp thành phố</small><strong id="level">1</strong></div>
+<div class="stat"><small id="moneyLabel">💰 Tiền mặt</small><strong id="money">1.000</strong></div>
+<div class="stat"><small id="incomeLabel">📈 Thu nhập/phút</small><strong id="income">0</strong></div>
+<div class="stat"><small id="levelLabel">⭐ Cấp thành phố</small><strong id="level">1</strong></div>
 </div>
+
 <div class="city-wrap">
- <div class="city-top"><span class="city-tag" id="cityName">🌆 KHU TRUNG TÂM</span><span class="city-tag" id="population">👥 0</span></div>
- <canvas id="city" width="720" height="720" aria-label="Bản đồ thành phố"></canvas>
+<div class="city-top">
+<span class="city-tag" id="cityName">🌆 KHU TRUNG TÂM</span>
+<span class="city-tag" id="population">👥 0</span>
 </div>
-<div class="hint" id="hint">Chạm một ô đất trống để xây công trình · Chạm công trình để nâng cấp</div>
-<div class="section-head"><h2 id="buildHeading">🏗️ XÂY DỰNG</h2><span class="muted" id="plots">25 ô đất</span></div>
+<canvas id="city" width="720" height="720"></canvas>
+</div>
+
+<div class="hint" id="hint">Chọn công trình bên dưới rồi chạm đất để xây. Chạm nhà để nâng cấp.</div>
+
+<div class="section-head">
+<h2 id="buildHeading">🏗️ XÂY DỰNG</h2>
+<span class="muted" id="plots">25 ô đất</span>
+</div>
+
 <div class="actions">
- <button class="action" id="buildBtn"><span class="ico">🏗️</span><b id="buildText">Xây dựng</b></button>
- <button class="action" id="questBtn"><span class="ico">🎯</span><b id="questText">Nhiệm vụ</b></button>
- <button class="action" id="upgradeBtn"><span class="ico">⬆️</span><b id="upgradeText">Nâng cấp</b></button>
- <button class="action" id="settingsBtn"><span class="ico">⚙️</span><b id="settingsText">Cài đặt</b></button>
+<button class="action" id="buildBtn"><span class="ico">🏗️</span><b id="buildText">Xây dựng</b></button>
+<button class="action" id="questBtn"><span class="ico">🎯</span><b id="questText">Nhiệm vụ</b></button>
+<button class="action" id="upgradeBtn"><span class="ico">⬆️</span><b id="upgradeText">Nâng cấp</b></button>
+<button class="action" id="settingsBtn"><span class="ico">⚙️</span><b id="settingsText">Cài đặt</b></button>
 </div>
+
 <div class="panel">
- <div class="panel-title"><b id="shopTitle">🛍️ Công trình có thể xây</b><span class="muted" id="shopSub">Chọn một công trình</span></div>
- <div class="cards" id="cards"></div>
+<div class="panel-title"><b id="shopTitle">🛍️ Công trình có thể xây</b><span class="muted" id="shopSub">Chọn công trình</span></div>
+<div class="cards" id="cards"></div>
 </div>
+
 <div class="panel">
- <div class="panel-title"><b id="missionTitle">🎯 Mục tiêu thành phố</b><span class="muted" id="missionProgress">0/3</span></div>
- <div id="missionText" style="font-size:12px">Xây công trình đầu tiên để bắt đầu phát triển thành phố.</div>
- <div class="progress"><i id="missionBar"></i></div>
+<div class="panel-title"><b id="missionTitle">🎯 Mục tiêu thành phố</b><span id="missionProgress" class="muted">0/3</span></div>
+<div id="missionText" style="font-size:12px">Xây 3 công trình để hoàn thành mục tiêu.</div>
+<div class="progress"><i id="missionBar"></i></div>
 </div>
-<div class="footer" id="footer">Mini City Tycoon · Bản thử nghiệm 1.0 · Tiến trình lưu trên thiết bị này</div>
+
+<div class="footer" id="footer">Mini City Tycoon · Phiên bản 2.1</div>
 </div>
+
 <div class="toast" id="toast"></div>
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+
 <script>
 (()=>{
+"use strict";
 const $=id=>document.getElementById(id);
+
 const names={
-vi:{money:"💰 Tiền mặt",income:"📈 Thu nhập/phút",level:"⭐ Cấp thành phố",city:"🌆 KHU TRUNG TÂM",hint:"Chạm ô đất trống để xây · Chạm công trình để nâng cấp",build:"Xây dựng",quest:"Nhiệm vụ",upgrade:"Nâng cấp",settings:"Cài đặt",shop:"🛍️ Công trình có thể xây",choose:"Chọn một công trình",mission:"🎯 Mục tiêu thành phố",footer:"Mini City Tycoon · Bản thử nghiệm 1.0 · Tiến trình lưu trên thiết bị này",notEnough:"Không đủ tiền!",occupied:"Ô đất đã có công trình.",built:"Đã xây công trình!",upgraded:"Nâng cấp thành công!",saved:"Đã lưu thành phố!",incomeTxt:"Thu nhập",cost:"Giá xây",levelTxt:"Cấp",buildAction:"Xây",close:"Đóng",missionText:"Xây 3 công trình bất kỳ để đạt mục tiêu đầu tiên.",langTitle:"Ngôn ngữ",settingsTitle:"Cài đặt",reset:"Xóa dữ liệu và chơi lại",resetConfirm:"Bạn có chắc muốn xóa toàn bộ thành phố?",yes:"Xóa dữ liệu",no:"Hủy",selectPlot:"Hãy chọn một ô đất trống trên bản đồ.",selectBuilding:"Chọn công trình bên dưới, sau đó chạm ô đất.",upgradeHint:"Chạm vào công trình trên bản đồ để nâng cấp.",residents:"cư dân",empty:"Đất trống",max:"Đã đạt cấp tối đa",daily:"Thưởng đăng nhập",reward:"Nhận 100 xu",rewarded:"Đã nhận phần thưởng hôm nay",about:"Bản thử nghiệm chơi trên trình duyệt. Chưa phải ứng dụng App Store."},
-en:{money:"💰 Cash",income:"📈 Income/min",level:"⭐ City level",city:"🌆 DOWNTOWN",hint:"Tap an empty plot to build · Tap a building to upgrade",build:"Build",quest:"Missions",upgrade:"Upgrade",settings:"Settings",shop:"🛍️ Available buildings",choose:"Choose a building",mission:"🎯 City objective",footer:"Mini City Tycoon · Prototype 1.0 · Progress saved on this device",notEnough:"Not enough coins!",occupied:"This plot is occupied.",built:"Building constructed!",upgraded:"Upgrade successful!",saved:"City saved!",incomeTxt:"Income",cost:"Build cost",levelTxt:"Level",buildAction:"Build",close:"Close",missionText:"Build any 3 buildings to complete your first objective.",langTitle:"Language",settingsTitle:"Settings",reset:"Delete data and restart",resetConfirm:"Are you sure you want to erase your city?",yes:"Delete data",no:"Cancel",selectPlot:"Choose an empty plot on the map.",selectBuilding:"Choose a building below, then tap an empty plot.",upgradeHint:"Tap a building on the map to upgrade it.",residents:"residents",empty:"Empty land",max:"Maximum level reached",daily:"Daily reward",reward:"Collect 100 coins",rewarded:"Today's reward already collected",about:"Browser prototype. Not yet an App Store application."}
+vi:{
+money:"💰 Tiền mặt",income:"📈 Thu nhập/phút",level:"⭐ Cấp thành phố",
+city:"🌆 KHU TRUNG TÂM",hint:"Chọn công trình rồi chạm đất để xây · Chạm công trình để nâng cấp",
+build:"Xây dựng",quest:"Nhiệm vụ",upgrade:"Nâng cấp",settings:"Cài đặt",
+shop:"🛍️ Công trình có thể xây",choose:"Chọn công trình",
+mission:"🎯 Mục tiêu thành phố",footer:"Mini City Tycoon · Phiên bản 2.1",
+notEnough:"Không đủ tiền!",built:"Đã xây công trình!",
+upgraded:"Nâng cấp thành công!",saved:"Đã lưu thành phố!",
+missionText:"Xây 3 công trình bất kỳ để đạt mục tiêu đầu tiên.",
+settingsTitle:"Cài đặt",reset:"Xóa dữ liệu và chơi lại",
+resetConfirm:"Bạn có chắc muốn xóa toàn bộ thành phố?",
+yes:"Xóa dữ liệu",no:"Hủy",selectBuilding:"Chọn công trình bên dưới trước khi xây.",
+selectPlot:"Chạm một ô đất trống để xây.",max:"Đã đạt cấp tối đa",
+daily:"Thưởng đăng nhập",reward:"Nhận 100 xu",
+rewarded:"Đã nhận thưởng hôm nay",about:"Mini City Tycoon - trò chơi xây dựng thành phố.",
+close:"Đóng",confirm:"Xác nhận nâng cấp",cancel:"Hủy",
+current:"Cấp hiện tại",next:"Cấp sau nâng cấp",price:"Giá nâng cấp",
+balance:"Số tiền hiện có",ask:"Bạn có chắc muốn nâng cấp công trình này?",
+upgradeHint:"Chạm trực tiếp vào công trình trên bản đồ để nâng cấp."
+},
+en:{
+money:"💰 Cash",income:"📈 Income/min",level:"⭐ City level",
+city:"🌆 DOWNTOWN",hint:"Choose a building, then tap empty land. Tap a building to upgrade.",
+build:"Build",quest:"Missions",upgrade:"Upgrade",settings:"Settings",
+shop:"🛍️ Available buildings",choose:"Choose a building",
+mission:"🎯 City objective",footer:"Mini City Tycoon · Version 2.1",
+notEnough:"Not enough coins!",built:"Building constructed!",
+upgraded:"Upgrade successful!",saved:"City saved!",
+missionText:"Build any 3 buildings to complete your first objective.",
+settingsTitle:"Settings",reset:"Delete data and restart",
+resetConfirm:"Are you sure you want to erase your city?",
+yes:"Delete data",no:"Cancel",selectBuilding:"Choose a building below before building.",
+selectPlot:"Tap an empty plot to build.",max:"Maximum level reached",
+daily:"Daily reward",reward:"Collect 100 coins",
+rewarded:"Today's reward already collected",about:"Mini City Tycoon - city building game.",
+close:"Close",confirm:"Confirm upgrade",cancel:"Cancel",
+current:"Current level",next:"Next level",price:"Upgrade price",
+balance:"Available cash",ask:"Are you sure you want to upgrade this building?",
+upgradeHint:"Tap a building on the map to upgrade it."
+}
 };
+
 const catalog=[
 {id:"cafe",emoji:"☕",name:{vi:"Quán cà phê",en:"Coffee shop"},cost:200,income:20,pop:8,color:"#b87548"},
 {id:"bakery",emoji:"🥐",name:{vi:"Tiệm bánh",en:"Bakery"},cost:350,income:35,pop:10,color:"#d79b54"},
@@ -95,89 +174,339 @@ const catalog=[
 {id:"park",emoji:"🌳",name:{vi:"Công viên",en:"City park"},cost:400,income:0,pop:12,color:"#55a77b"},
 {id:"restaurant",emoji:"🍽️",name:{vi:"Nhà hàng",en:"Restaurant"},cost:1200,income:120,pop:22,color:"#bd765f"}
 ];
-let state={money:1000,buildings:[],level:1,lang:"vi",last:Date.now(),daily:"",selected:null,mode:"build"};
-try{const old=JSON.parse(localStorage.getItem("mct_save")||"null");if(old){state={...state,...old};let elapsed=Math.max(0,Math.min(8*3600,(Date.now()-(old.last||Date.now()))/1000));state.money=Math.floor(state.money+incomePerMinute()*elapsed/60);state.last=Date.now();}}catch(e){}
-function incomePerMinute(){return state.buildings.reduce((s,b)=>{let d=catalog.find(x=>x.id===b.type);return s+(d?d.income*(1+(b.level-1)*.25):0)},0)}
-function population(){return state.buildings.reduce((s,b)=>{let d=catalog.find(x=>x.id===b.type);return s+(d?d.pop:0)},0)}
-function save(){state.last=Date.now();try{localStorage.setItem("mct_save",JSON.stringify(state))}catch(e){}}
-function t(k){return names[state.lang][k]||k}
-function fmt(n){return Math.floor(n).toLocaleString(state.lang==="vi"?"vi-VN":"en-US")}
-function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1900)}
-function renderText(){
-$("moneyLabel").textContent=t("money");$("incomeLabel").textContent=t("income");$("levelLabel").textContent=t("level");$("cityName").textContent=t("city");$("hint").textContent=t("hint");$("buildText").textContent=t("build");$("questText").textContent=t("quest");$("upgradeText").textContent=t("upgrade");$("settingsText").textContent=t("settings");$("buildHeading").textContent="🏗️ "+t("build").toUpperCase();$("shopTitle").textContent=t("shop");$("shopSub").textContent=t("choose");$("missionTitle").textContent=t("mission");$("footer").textContent=t("footer");$("langBtn").textContent=state.lang==="vi"?"🇻🇳 VI":"🇬🇧 EN";
-$("money").textContent=fmt(state.money);$("income").textContent=fmt(incomePerMinute());$("level").textContent=state.level;$("population").textContent="👥 "+fmt(population());$("plots").textContent=(25-state.buildings.length)+"/25 "+(state.lang==="vi"?"ô trống":"free plots");
-const n=Math.min(3,state.buildings.length);$("missionProgress").textContent=n+"/3";$("missionBar").style.width=(n/3*100)+"%";$("missionText").textContent=n>=3?(state.lang==="vi"?"Hoàn thành mục tiêu! Thành phố đang phát triển tốt.":"Objective complete! Your city is growing.") :t("missionText");
-renderCards();draw();
+
+let state={money:1000,buildings:[],level:1,lang:"vi",last:Date.now(),daily:"",selected:null};
+let pendingUpgrade=null;
+
+function incomePerMinute(){
+return state.buildings.reduce((s,b)=>{
+let d=catalog.find(x=>x.id===b.type);
+return s+(d?d.income*(1+(b.level-1)*.25):0);
+},0);
 }
+function population(){
+return state.buildings.reduce((s,b)=>{
+let d=catalog.find(x=>x.id===b.type);
+return s+(d?d.pop:0);
+},0);
+}
+try{
+const old=JSON.parse(localStorage.getItem("mct_save")||"null");
+if(old){
+state={...state,...old};
+let elapsed=Math.max(0,Math.min(28800,(Date.now()-(old.last||Date.now()))/1000));
+state.money+=incomePerMinute()*elapsed/60;
+state.last=Date.now();
+}
+}catch(e){}
+
+function save(){
+state.last=Date.now();
+try{localStorage.setItem("mct_save",JSON.stringify(state));}
+catch(e){toast("Không thể lưu dữ liệu!");}
+}
+function t(k){return names[state.lang][k]||k;}
+function fmt(n){return Math.floor(n).toLocaleString(state.lang==="vi"?"vi-VN":"en-US");}
+let toastTimer;
+function toast(msg){
+$("toast").textContent=msg;
+$("toast").classList.add("show");
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>$("toast").classList.remove("show"),1900);
+}
+
+function renderText(){
+$("moneyLabel").textContent=t("money");
+$("incomeLabel").textContent=t("income");
+$("levelLabel").textContent=t("level");
+$("cityName").textContent=t("city");
+$("hint").textContent=t("hint");
+$("buildText").textContent=t("build");
+$("questText").textContent=t("quest");
+$("upgradeText").textContent=t("upgrade");
+$("settingsText").textContent=t("settings");
+$("buildHeading").textContent="🏗️ "+t("build").toUpperCase();
+$("shopTitle").textContent=t("shop");
+$("shopSub").textContent=t("choose");
+$("missionTitle").textContent=t("mission");
+$("footer").textContent=t("footer");
+$("langBtn").textContent=state.lang==="vi"?"🇻🇳 VI":"🇬🇧 EN";
+$("money").textContent=fmt(state.money);
+$("income").textContent=fmt(incomePerMinute());
+$("level").textContent=state.level;
+$("population").textContent="👥 "+fmt(population());
+$("plots").textContent=(25-state.buildings.length)+"/25 "+(state.lang==="vi"?"ô trống":"free plots");
+let n=Math.min(3,state.buildings.length);
+$("missionProgress").textContent=n+"/3";
+$("missionBar").style.width=(n/3*100)+"%";
+$("missionText").textContent=n>=3?(state.lang==="vi"?"Hoàn thành mục tiêu!":"Objective complete!"):t("missionText");
+renderCards();
+draw();
+}
+
 function renderCards(){
 $("cards").innerHTML="";
-catalog.forEach(d=>{let b=document.createElement("button");b.className="card";b.disabled=state.money<d.cost||state.buildings.length>=25;b.innerHTML=`<span class="emoji">${d.emoji}</span><span class="info"><strong>${d.name[state.lang]}</strong><small>${t("income")}: ${d.income} · ${t("levelTxt")} 1</small></span><span class="price">${fmt(d.cost)} 🪙</span>`;b.onclick=()=>{state.selected=d.id;state.mode="build";toast(t("selectPlot"));};$("cards").appendChild(b)})
+catalog.forEach(d=>{
+let b=document.createElement("button");
+b.className="card";
+b.disabled=state.money<d.cost||state.buildings.length>=25;
+b.innerHTML=`<span class="emoji">${d.emoji}</span><span class="info"><strong>${d.name[state.lang]}</strong><small>${t("income")}: ${d.income}</small></span><span class="price">${fmt(d.cost)} 🪙</span>`;
+b.onclick=()=>{
+state.selected=d.id;
+toast(t("selectPlot"));
+};
+$("cards").appendChild(b);
+});
 }
-const canvas=$("city"),ctx=canvas.getContext("2d");const W=720,H=720;
-const plots=[];
+
+const canvas=$("city"),ctx=canvas.getContext("2d");
+const W=720,H=720,plots=[];
 for(let r=0;r<5;r++)for(let c=0;c<5;c++)plots.push({r,c,x:360+(c-r)*61,y:285+(c+r)*31});
-function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
-function iso(x,y,w,h,fill,stroke){poly([[x,y],[x+w,y+h/2],[x,y+h],[x-w,y+h/2]],fill,stroke)}
+
+function poly(points,fill,stroke){
+ctx.beginPath();
+points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}
+}
+function iso(x,y,w,h,fill,stroke){
+poly([[x,y],[x+w,y+h/2],[x,y+h],[x-w,y+h/2]],fill,stroke);
+}
+function shade(hex,amt){
+let n=parseInt(hex.slice(1),16);
+let r=Math.max(0,Math.min(255,(n>>16)+amt));
+let g=Math.max(0,Math.min(255,((n>>8)&255)+amt));
+let b=Math.max(0,Math.min(255,(n&255)+amt));
+return "#"+(1<<24|r<<16|g<<8|b).toString(16).slice(1);
+}
+function heightOf(b){
+return b.type==="house"?43:b.type==="cafe"?49:b.type==="bakery"?52:b.type==="market"?61:b.type==="restaurant"?76:55;
+}
 function drawBuilding(b,p){
-let d=catalog.find(x=>x.id===b.type);if(!d)return;let x=p.x,y=p.y-10,lv=b.level;
+let d=catalog.find(x=>x.id===b.type);
+if(!d)return;
+let x=p.x,y=p.y-10,lv=b.level;
 ctx.save();ctx.shadowColor="#16352c88";ctx.shadowBlur=8;ctx.shadowOffsetY=6;
 if(b.type==="park"){
-iso(x,y,34,18,"#4eaa76","#347a5a");ctx.shadowColor="transparent";
-for(let i=0;i<3;i++){let tx=x-17+i*16,ty=y-15-(i%2)*8;ctx.fillStyle="#704c32";ctx.fillRect(tx-2,ty+10,5,16);ctx.beginPath();ctx.arc(tx,ty,11,0,Math.PI*2);ctx.fillStyle=["#358c60","#4fae70","#2f8057"][i];ctx.fill();}
-}else{
-let base=d.color;let h= b.type==="house"?43:b.type==="cafe"?49:b.type==="bakery"?52:b.type==="market"?61:b.type==="restaurant"?76:55;
-let w=b.type==="restaurant"?31:25;
-poly([[x-w,y-5],[x,y+8],[x,y+8-h],[x-w,y-h-13]],shade(base,-18));
-poly([[x,y+8],[x+w,y-5],[x+w,y-h-13],[x,y-h+8]],shade(base,12));
-poly([[x-w,y-h-13],[x,y-h+8],[x+w,y-h-13],[x,y-h-32]],shade(base,28));
+iso(x,y,34,18,"#4eaa76","#347a5a");
 ctx.shadowColor="transparent";
-ctx.fillStyle="#d8f0ed";ctx.fillRect(x-17,y-h+3,7,11);ctx.fillRect(x+5,y-h+3,7,11);
+for(let i=0;i<3;i++){
+let tx=x-17+i*16,ty=y-15-(i%2)*8;
+ctx.fillStyle="#704c32";ctx.fillRect(tx-2,ty+10,5,16);
+ctx.beginPath();ctx.arc(tx,ty,11,0,Math.PI*2);
+ctx.fillStyle=["#358c60","#4fae70","#2f8057"][i];ctx.fill();
+}
+}else{
+let h=heightOf(b),w=b.type==="restaurant"?31:25;
+let extra=Math.min(20,(lv-1)*2);
+poly([[x-w,y-5],[x,y+8],[x,y+8-h-extra],[x-w,y-h-13-extra]],shade(d.color,-18));
+poly([[x,y+8],[x+w,y-5],[x+w,y-h-13-extra],[x,y-h+8-extra]],shade(d.color,12));
+poly([[x-w,y-h-13-extra],[x,y-h+8-extra],[x+w,y-h-13-extra],[x,y-h-32-extra]],shade(d.color,28));
+ctx.shadowColor="transparent";
+ctx.fillStyle="#d8f0ed";ctx.fillRect(x-17,y-h+3-extra,7,11);ctx.fillRect(x+5,y-h+3-extra,7,11);
 ctx.fillStyle="#f3d89a";ctx.fillRect(x-5,y-10,9,18);
-if(b.type==="cafe"||b.type==="bakery"||b.type==="restaurant"){ctx.fillStyle="#fff1d5";ctx.fillRect(x-20,y-27,39,9);ctx.fillStyle="#23374a";ctx.font="bold 8px system-ui";ctx.textAlign="center";ctx.fillText(b.type==="cafe"?"CAFE":b.type==="bakery"?"BAKE":"FOOD",x,y-20)}
-if(lv>1){ctx.fillStyle="#ffd166";ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.fillText("★"+lv,x,y-h-23)}
+if(["cafe","bakery","restaurant"].includes(b.type)){
+ctx.fillStyle="#fff1d5";ctx.fillRect(x-20,y-27,39,9);
+ctx.fillStyle="#23374a";ctx.font="bold 8px system-ui";ctx.textAlign="center";
+ctx.fillText(b.type==="cafe"?"CAFE":b.type==="bakery"?"BAKE":"FOOD",x,y-20);
+}
+if(lv>1){
+ctx.fillStyle="#ffd166";ctx.font="bold 12px system-ui";ctx.textAlign="center";
+ctx.fillText("★"+lv,x,y-h-23-extra);
+}
 }
 ctx.restore();
 }
-function shade(hex,amt){let n=parseInt(hex.slice(1),16),r=Math.max(0,Math.min(255,(n>>16)+amt)),g=Math.max(0,Math.min(255,((n>>8)&255)+amt)),b=Math.max(0,Math.min(255,(n&255)+amt));return "#"+(1<<24|r<<16|g<<8|b).toString(16).slice(1)}
+
 function draw(){
 ctx.clearRect(0,0,W,H);
-let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#91c9d2");sky.addColorStop(.46,"#c4ded2");sky.addColorStop(1,"#527e6b");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-// skyline background
-for(let i=0;i<11;i++){let x=i*75-10,h=70+(i*37%100);ctx.fillStyle=i%2?"#638c91":"#739ba0";ctx.fillRect(x,125-h,48,h);ctx.fillStyle="#c7e2df88";for(let yy=135-h;yy<115;yy+=18)for(let xx=x+8;xx<x+40;xx+=14)ctx.fillRect(xx,yy,6,8)}
-// ground
-poly([[360,250],[690,415],[360,590],[30,415]],"#83ad80","#d6e7c9");
-plots.forEach(p=>{let isRoad=(p.r===1&&p.c>=1&&p.c<=3)||(p.r===2&&p.c===2)||(p.r===3&&p.c>=1&&p.c<=3);if(isRoad){iso(p.x,p.y,31,16,"#78858a","#68777d");poly([[p.x-2,p.y-1],[p.x+2,p.y+1],[p.x+2,p.y+4],[p.x-2,p.y+2]],"#e7d9a5")}else{iso(p.x,p.y,30,15,"#9bc28b","#719b78");iso(p.x,p.y-1,25,12,"#a9ce98","#86b17e")}});
-state.buildings.slice().sort((a,b)=>a.r+a.c-(b.r+b.c)).forEach(b=>{let p=plots.find(p=>p.r===b.r&&p.c===b.c);if(p)drawBuilding(b,p)});
-plots.forEach(p=>{let b=state.buildings.find(b=>b.r===p.r&&b.c===p.c);if(!b){ctx.fillStyle="#ffffff40";ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.fillText("+",p.x,p.y+4)}});
+let sky=ctx.createLinearGradient(0,0,0,H);
+sky.addColorStop(0,"#91c9d2");sky.addColorStop(.46,"#c4ded2");sky.addColorStop(1,"#527e6b");
+ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+for(let i=0;i<11;i++){
+let x=i*75-10,h=70+(i*37%100);
+ctx.fillStyle=i%2?"#638c91":"#739ba0";ctx.fillRect(x,125-h,48,h);
+ctx.fillStyle="#c7e2df88";
+for(let yy=135-h;yy<115;yy+=18)for(let xx=x+8;xx<x+40;xx+=14)ctx.fillRect(xx,yy,6,8);
 }
-function canvasPoint(ev){let rect=canvas.getBoundingClientRect(),x=(ev.clientX-rect.left)*W/rect.width,y=(ev.clientY-rect.top)*H/rect.height;return{x,y}}
+poly([[360,250],[690,415],[360,590],[30,415]],"#83ad80","#d6e7c9");
+plots.forEach(p=>{
+let road=(p.r===1&&p.c>=1&&p.c<=3)||(p.r===2&&p.c===2)||(p.r===3&&p.c>=1&&p.c<=3);
+if(road)iso(p.x,p.y,31,16,"#78858a","#68777d");
+else{iso(p.x,p.y,30,15,"#9bc28b","#719b78");iso(p.x,p.y-1,25,12,"#a9ce98","#86b17e");}
+});
+state.buildings.slice().sort((a,b)=>a.r+a.c-(b.r+b.c)).forEach(b=>{
+let p=plots.find(p=>p.r===b.r&&p.c===b.c);
+if(p)drawBuilding(b,p);
+});
+plots.forEach(p=>{
+if(!state.buildings.some(b=>b.r===p.r&&b.c===p.c)){
+ctx.fillStyle="#ffffff65";ctx.font="bold 15px system-ui";ctx.textAlign="center";ctx.fillText("+",p.x,p.y+4);
+}
+});
+}
+
+function canvasPoint(ev){
+let rect=canvas.getBoundingClientRect();
+return{x:(ev.clientX-rect.left)*W/rect.width,y:(ev.clientY-rect.top)*H/rect.height};
+}
+
+function findBuildingAt(q){
+let found=null,best=Infinity;
+state.buildings.forEach(b=>{
+let p=plots.find(p=>p.r===b.r&&p.c===b.c);
+if(!p)return;
+let park=b.type==="park",h=heightOf(b),w=b.type==="restaurant"?31:25;
+let left=p.x-(park?48:w+20),right=p.x+(park?48:w+20);
+let top=park?p.y-78:p.y-h-45-Math.min(20,(b.level-1)*2);
+let bottom=p.y+23;
+if(q.x>=left&&q.x<=right&&q.y>=top&&q.y<=bottom){
+let score=Math.abs(q.x-p.x)+Math.abs(q.y-p.y)*.6;
+if(score<best){best=score;found=b;}
+}
+});
+return found;
+}
+
+function upgradeCost(b){
+let d=catalog.find(x=>x.id===b.type);
+return d?Math.floor(d.cost*(.65+b.level*.65)):0;
+}
+
+// Chỉ mở bảng xác nhận, chưa trừ tiền
+function upgrade(b){
+let d=catalog.find(x=>x.id===b.type);
+if(!d)return;
+if(b.level>=10){toast(t("max"));return;}
+let cost=upgradeCost(b);
+if(state.money<cost){toast(t("notEnough")+" ("+fmt(cost)+" 🪙)");return;}
+pendingUpgrade=b;
+modal(
+"⬆️ "+t("confirm"),
+`<p>🏢 <b>${d.name[state.lang]}</b></p>
+<p>${t("current")}: <b>⭐ ${b.level}</b></p>
+<p>${t("next")}: <b>⭐ ${b.level+1}</b></p>
+<div class="confirm-price">${fmt(cost)} 🪙</div>
+<p>${t("price")}</p>
+<p>${t("balance")}: <b>${fmt(state.money)} 🪙</b></p>
+<p>${t("ask")}</p>`,
+`<button class="secondary" id="cancelUpgrade">${t("cancel")}</button>
+<button class="primary" id="confirmUpgrade">${t("confirm")}</button>`
+);
+}
+
+function modal(title,body,buttons){
+$("modal").innerHTML=`<h3>${title}</h3>${body}<div class="modal-actions">${buttons}</div>`;
+$("modalBg").classList.add("show");
+}
+function closeModal(){
+$("modalBg").classList.remove("show");
+}
+
 canvas.addEventListener("pointerup",ev=>{
-let q=canvasPoint(ev),best=null,dist=1e9;plots.forEach(p=>{let d=Math.hypot((q.x-p.x)/1.1,q.y-p.y);if(d<dist){dist=d;best=p}});
-if(!best||dist>38)return;let existing=state.buildings.find(b=>b.r===best.r&&b.c===best.c);
-if(existing){upgrade(existing);return}
-if(!state.selected){toast(t("selectBuilding"));return}
-let d=catalog.find(x=>x.id===state.selected);if(!d)return;
-if(state.money<d.cost){toast(t("notEnough"));return}
-state.money-=d.cost;state.buildings.push({type:d.id,r:best.r,c:best.c,level:1});state.selected=null;state.level=1+Math.floor(state.buildings.length/5);save();renderText();toast(t("built"));
+ev.preventDefault();
+let q=canvasPoint(ev);
+let b=findBuildingAt(q);
+if(b){upgrade(b);return;}
+
+let best=null,dist=Infinity;
+plots.forEach(p=>{
+if(state.buildings.some(b=>b.r===p.r&&b.c===p.c))return;
+let d=Math.hypot((q.x-p.x)/1.1,q.y-p.y);
+if(d<dist){dist=d;best=p;}
 });
-function upgrade(b){let d=catalog.find(x=>x.id===b.type),cost=Math.floor(d.cost*(.65+b.level*.65));if(b.level>=10){toast(t("max"));return}if(state.money<cost){toast(t("notEnough"));return}state.money-=cost;b.level++;save();renderText();toast(t("upgraded"))}
-function modal(title,body,buttons){$("modal").innerHTML=`<h3>${title}</h3>${body}<div class="modal-actions">${buttons}</div>`;$("modalBg").classList.add("show")}
-function closeModal(){$("modalBg").classList.remove("show")}
-$("modalBg").addEventListener("click",e=>{if(e.target===$("modalBg"))closeModal()});
-$("langBtn").onclick=()=>{state.lang=state.lang==="vi"?"en":"vi";save();renderText()};
-$("saveBtn").onclick=()=>{save();toast(t("saved"))};
-$("buildBtn").onclick=()=>{state.selected=null;toast(t("selectBuilding"));$("shopTitle").scrollIntoView({behavior:"smooth",block:"center"})};
-$("upgradeBtn").onclick=()=>{toast(t("upgradeHint"))};
-$("questBtn").onclick=()=>modal(t("mission"),`<p>${t("missionText")}</p><p>${Math.min(3,state.buildings.length)}/3</p>`,`<button class="primary" id="mclose">${t("close")}</button>`);
-$("settingsBtn").onclick=()=>modal(t("settingsTitle"),`<p>${t("about")}</p><p>${t("daily")}: ${t("reward")}</p>`,`<button class="secondary" id="daily">${t("reward")}</button><button class="primary" id="mclose">${t("close")}</button><button class="secondary" id="reset">${t("reset")}</button>`);
+if(!best||dist>38)return;
+if(!state.selected){toast(t("selectBuilding"));return;}
+let d=catalog.find(x=>x.id===state.selected);
+if(!d)return;
+if(state.money<d.cost){toast(t("notEnough"));return;}
+if(state.buildings.length>=25)return;
+
+state.money-=d.cost;
+state.buildings.push({type:d.id,r:best.r,c:best.c,level:1});
+state.selected=null;
+state.level=1+Math.floor(state.buildings.length/5);
+save();renderText();toast(t("built"));
+},{passive:false});
+
+// Nut xac nhan modal
+$("modalBg").addEventListener("click",e=>{
+if(e.target===$("modalBg")){pendingUpgrade=null;closeModal();}
+});
+
 document.addEventListener("click",e=>{
-if(e.target.id==="mclose")closeModal();
-if(e.target.id==="daily"){let today=new Date().toDateString();if(state.daily===today)toast(t("rewarded"));else{state.daily=today;state.money+=100;save();renderText();toast("+100 🪙")}}
-if(e.target.id==="reset"){modal(t("settingsTitle"),`<p>${t("resetConfirm")}</p>`,`<button class="secondary" id="cancelReset">${t("no")}</button><button class="primary" id="confirmReset">${t("yes")}</button>`)}
-if(e.target.id==="cancelReset")closeModal();
-if(e.target.id==="confirmReset"){localStorage.removeItem("mct_save");state={money:1000,buildings:[],level:1,lang:state.lang,last:Date.now(),daily:"",selected:null,mode:"build"};closeModal();renderText();toast("New city!")}
+let id=e.target.id;
+
+if(id==="cancelUpgrade"){
+pendingUpgrade=null;
+closeModal();
+return;
+}
+
+if(id==="confirmUpgrade"){
+let b=pendingUpgrade;
+pendingUpgrade=null;
+closeModal();
+if(!b||!state.buildings.includes(b))return;
+if(b.level>=10){toast(t("max"));return;}
+let cost=upgradeCost(b);
+if(state.money<cost){toast(t("notEnough"));return;}
+state.money-=cost;
+b.level++;
+save();renderText();
+toast(t("upgraded")+" ★"+b.level);
+return;
+}
+
+if(id==="mclose")closeModal();
+
+if(id==="daily"){
+let today=new Date().toDateString();
+if(state.daily===today)toast(t("rewarded"));
+else{state.daily=today;state.money+=100;save();renderText();toast("+100 🪙");}
+}
+
+if(id==="reset"){
+modal(t("settingsTitle"),`<p>${t("resetConfirm")}</p>`,
+`<button class="secondary" id="cancelReset">${t("no")}</button>
+<button class="primary" id="confirmReset">${t("yes")}</button>`);
+}
+
+if(id==="cancelReset")closeModal();
+
+if(id==="confirmReset"){
+localStorage.removeItem("mct_save");
+state={money:1000,buildings:[],level:1,lang:state.lang,last:Date.now(),daily:"",selected:null};
+closeModal();save();renderText();toast("New city!");
+}
 });
-setInterval(()=>{let inc=incomePerMinute()/60;state.money+=inc;renderText();},1000);
+
+$("langBtn").onclick=()=>{
+state.lang=state.lang==="vi"?"en":"vi";
+save();renderText();
+};
+$("saveBtn").onclick=()=>{save();toast(t("saved"));};
+$("buildBtn").onclick=()=>{
+state.selected=null;toast(t("selectBuilding"));
+$("shopTitle").scrollIntoView({behavior:"smooth",block:"center"});
+};
+$("upgradeBtn").onclick=()=>toast(t("upgradeHint"));
+
+$("questBtn").onclick=()=>modal(t("mission"),
+`<p>${t("missionText")}</p><p>${Math.min(3,state.buildings.length)}/3</p>`,
+`<button class="primary" id="mclose">${t("close")}</button>`);
+
+$("settingsBtn").onclick=()=>modal(t("settingsTitle"),
+`<p>${t("about")}</p><p>${t("daily")}: ${t("reward")}</p>`,
+`<button class="secondary" id="daily">${t("reward")}</button>
+<button class="primary" id="mclose">${t("close")}</button>
+<button class="secondary" id="reset">${t("reset")}</button>`);
+
+setInterval(()=>{
+state.money+=incomePerMinute()/60;
+renderText();
+},1000);
+
 setInterval(save,10000);
 renderText();
 })();
