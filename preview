@@ -1,0 +1,557 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mini City Tycoon 3D - Realistic Demo</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#a9c8dc;font-family:Arial,sans-serif;color:white}
+#game{position:fixed;inset:0}
+canvas{display:block}
+#top{
+ position:fixed;top:10px;left:10px;right:10px;
+ display:flex;justify-content:space-between;gap:8px;
+ pointer-events:none;align-items:flex-start
+}
+.panel{
+ background:rgba(12,24,39,.88);
+ border:1px solid rgba(255,255,255,.15);
+ border-radius:13px;padding:10px 13px;
+ box-shadow:0 5px 20px #0003;backdrop-filter:blur(8px)
+}
+#brand{font-size:14px;font-weight:bold;color:#7ee6ff}
+#money{font-size:19px;font-weight:bold;margin-top:5px;color:#72f2a2}
+#stats{font-size:11px;color:#d8e5ef;margin-top:5px;line-height:1.7}
+#actions{
+ position:fixed;bottom:15px;left:10px;right:10px;
+ display:flex;gap:7px;justify-content:center;flex-wrap:wrap
+}
+button{
+ border:1px solid #ffffff25;border-radius:11px;
+ background:#152b42;color:white;padding:11px 13px;
+ font-weight:bold;font-size:12px;box-shadow:0 4px 12px #0003
+}
+button:active{transform:scale(.96)}
+.primary{background:#087c68}
+#info{
+ position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+ background:#10283eee;border:1px solid #ffffff30;
+ border-radius:12px;padding:10px 15px;
+ font-size:12px;text-align:center;min-width:180px;
+ display:none;pointer-events:none
+}
+#hint{
+ position:fixed;top:112px;left:10px;
+ background:#10283ebd;padding:8px 10px;
+ border-radius:9px;font-size:10px;color:#e4f4ff
+}
+@media(max-width:500px){
+ #top{flex-direction:column}
+ .panel{padding:8px 10px}
+ #money{font-size:16px}
+ button{padding:10px;font-size:11px}
+ #actions{bottom:9px}
+ #hint{top:105px}
+}
+</style>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+ }
+}
+</script>
+</head>
+
+<body>
+<div id="game"></div>
+
+<div id="top">
+ <div class="panel">
+  <div id="brand">🏙 MINI CITY TYCOON 3D</div>
+  <div id="money">💰 $1,000,000,000</div>
+  <div id="stats">Dân số: 0 | Công trình: 0<br>Thu nhập: $0/s</div>
+ </div>
+ <div class="panel">
+  <div style="font-size:12px;font-weight:bold">🌆 REALISTIC CITY DEMO</div>
+  <div style="font-size:10px;color:#b8d8eb;margin-top:5px">Thành phố thử nghiệm hoàn chỉnh</div>
+ </div>
+</div>
+
+<div id="hint">Kéo để xoay · Chụm để zoom · Chạm công trình để xem</div>
+
+<div id="info"></div>
+
+<div id="actions">
+ <button onclick="toggleNight()">🌙 Ngày / Đêm</button>
+ <button onclick="rotateCity()">🔄 Xoay camera</button>
+ <button onclick="zoomIn()">＋ Zoom</button>
+ <button onclick="zoomOut()">－ Zoom</button>
+ <button class="primary" onclick="addBuilding()">🏗 Xây thêm</button>
+ <button onclick="addMoney()">💵 +100 triệu</button>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9bc7e5);
+scene.fog = new THREE.Fog(0x9bc7e5,75,145);
+
+const camera = new THREE.PerspectiveCamera(
+ 45,innerWidth/innerHeight,.1,300
+);
+camera.position.set(49,49,59);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+document.getElementById("game").appendChild(renderer.domElement);
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.dampingFactor=.06;
+controls.maxPolarAngle=Math.PI/2.05;
+controls.minDistance=23;
+controls.maxDistance=105;
+controls.target.set(0,0,0);
+
+const hemi=new THREE.HemisphereLight(0xd9edff,0x52634c,2);
+scene.add(hemi);
+
+const sun=new THREE.DirectionalLight(0xfff0d6,3.2);
+sun.position.set(-35,65,35);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-65;
+sun.shadow.camera.right=65;
+sun.shadow.camera.top=65;
+sun.shadow.camera.bottom=-65;
+scene.add(sun);
+
+const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({
+ color,roughness:rough,metalness:metal
+});
+
+const grass=mat(0x668d58);
+const asphalt=mat(0x343b42);
+const concrete=mat(0xb8b9b0);
+const white=mat(0xf5f2dd);
+const yellow=mat(0xffd34e);
+const dark=mat(0x26313c);
+const glass=mat(0x5d9eb5,.23,.35);
+const roof=mat(0x4a525b);
+
+function box(parent,x,y,z,w,h,d,material,shadow=true){
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),material
+ );
+ mesh.position.set(x,y,z);
+ mesh.castShadow=shadow;
+ mesh.receiveShadow=true;
+ parent.add(mesh);
+ return mesh;
+}
+
+function cylinder(parent,x,y,z,r1,r2,h,material,segments=10){
+ const mesh=new THREE.Mesh(
+  new THREE.CylinderGeometry(r1,r2,h,segments),material
+ );
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ parent.add(mesh);
+ return mesh;
+}
+
+// Ground
+box(scene,0,-.65,0,125,1,125,grass,false);
+
+// City roads
+const roadPositions=[];
+for(let i=-30;i<=30;i+=12){
+ roadPositions.push(i);
+ box(scene,0,-.10,i,120,.16,4.4,asphalt);
+ box(scene,i,-.09,0,4.4,.16,120,asphalt);
+}
+
+// Sidewalks
+for(let i=-30;i<=30;i+=12){
+ for(const s of [-1,1]){
+  box(scene,0,.01,i+s*2.55,120,.25,.75,concrete);
+  box(scene,i+s*2.55,.01,0,.75,.25,120,concrete);
+ }
+}
+
+// Road markings
+for(let i=-54;i<=54;i+=4){
+ for(let r of roadPositions){
+  box(scene,i,.005,r,2,.025,.10,yellow,false);
+  box(scene,r,.005,i,.10,.025,2,yellow,false);
+ }
+}
+
+// Pedestrian crossings
+for(let r of roadPositions){
+ for(let n=-2;n<=2;n++){
+  box(scene,r+n*.55,.015,r+2.15,.28,.035,.75,white,false);
+  box(scene,r+2.15,.015,r+n*.55,.75,.035,.28,white,false);
+ }
+}
+
+// Building materials
+const types=[
+ {name:"Chung cư cao cấp",color:0x9ebbc8,height:19,people:450,income:850000},
+ {name:"Tòa nhà văn phòng",color:0x538ba5,height:29,people:320,income:1200000},
+ {name:"Trung tâm thương mại",color:0xd4c3a0,height:13,people:550,income:1500000},
+ {name:"Khách sạn",color:0xc5b5a1,height:23,people:260,income:1100000},
+ {name:"Bệnh viện",color:0xdfe3e6,height:16,people:380,income:600000},
+ {name:"Trường học",color:0xd6a56f,height:10,people:300,income:450000},
+ {name:"Biệt thự",color:0xe6d5b8,height:7,people:12,income:120000},
+ {name:"Nhà máy",color:0x929ba3,height:12,people:100,income:500000}
+];
+
+const buildings=[];
+const cars=[];
+const windows=[];
+
+function makeBuilding(x,z,typeIndex){
+ const t=types[typeIndex];
+ const group=new THREE.Group();
+ group.position.set(x,0,z);
+ scene.add(group);
+
+ const w=5.5+Math.random()*1.2;
+ const d=5.5+Math.random()*1.2;
+ const h=t.height*(.85+Math.random()*.25);
+ const base=mat(t.color,.65);
+ const floors=Math.max(2,Math.floor(h/2.6));
+
+ // Main structure
+ box(group,0,h/2,0,w,h,d,base);
+
+ // Glass front facade
+ box(group,0,h/2,d/2+.035,w*.86,h*.88,.09,glass,false);
+
+ // Horizontal floor divisions
+ for(let f=1;f<floors;f++){
+  let y=f*h/floors;
+  box(group,0,y,d/2+.11,w*.91,.12,.08,white,false);
+ }
+
+ // Window panels
+ const windowMat=new THREE.MeshStandardMaterial({
+  color:0x9cd5e9,roughness:.2,metalness:.3,
+  emissive:0x172d39,emissiveIntensity:.2
+ });
+
+ const cols=typeIndex===6?2:4;
+ for(let f=0;f<floors;f++){
+  for(let c=0;c<cols;c++){
+   const wx=-w*.35+c*(w*.7/Math.max(1,cols-1));
+   const win=box(
+    group,wx,(f+.5)*h/floors,d/2+.105,
+    typeIndex===6?1.0:.72,
+    Math.min(1.2,h/floors*.48),.055,windowMat,false
+   );
+   windows.push(win);
+  }
+ }
+
+ // Side windows
+ for(let f=0;f<floors;f++){
+  for(let c=0;c<3;c++){
+   box(group,w/2+.05,(f+.5)*h/floors,-d*.3+c*d*.3,
+    .055,.85,.65,windowMat,false);
+  }
+ }
+
+ // Roof and rooftop equipment
+ box(group,0,h+.18,0,w+.25,.35,d+.25,roof);
+ if(typeIndex===0||typeIndex===1||typeIndex===3){
+  box(group,0,h+.65,0,w*.35,.65,d*.35,dark);
+  box(group,-w*.28,h+.5,0,.65,.5,.65,roof);
+ }
+
+ // Shopfront / entrance
+ if(typeIndex===2||typeIndex===4||typeIndex===5){
+  box(group,0,.8,d/2+.12,1.7,1.6,.12,glass,false);
+  box(group,0,2.0,d/2+.2,2.8,.3,.15,yellow,false);
+ }
+
+ // Foundation
+ box(group,0,.25,0,w+.55,.5,d+.55,concrete);
+
+ // Sign
+ const signMat=mat(0x183b57,.4,.3);
+ box(group,0,h+.45,d/2+.15,w*.65,.48,.13,signMat,false);
+
+ // Parking area
+ if(typeIndex===2||typeIndex===4||typeIndex===5){
+  box(group,0,.025,-d/2-1.1,w+1,.06,2.0,asphalt,false);
+  for(let i=0;i<4;i++){
+   box(group,-w*.35+i*w*.23,.07,-d/2-1.1,.08,.035,1.5,white,false);
+  }
+ }
+
+ buildings.push({group,type:t,x,z,height:h});
+}
+
+// Trees
+function makeTree(x,z,size=1){
+ const trunk=mat(0x795338);
+ const leaves=[
+  mat(0x2d7043),mat(0x428b4c),mat(0x568f50)
+ ];
+ cylinder(scene,x,.75*size,z,.18*size,.25*size,1.5*size,trunk,7);
+ const crown=new THREE.Mesh(
+  new THREE.SphereGeometry(1.05*size,9,8),
+  leaves[Math.floor(Math.random()*leaves.length)]
+ );
+ crown.position.set(x,1.8*size,z);
+ crown.scale.set(1,1.15,.95);
+ crown.castShadow=true;
+ scene.add(crown);
+}
+
+// Parks
+function makePark(x,z){
+ box(scene,x,.02,z,9,.12,9,mat(0x80a96b),false);
+ for(let i=0;i<7;i++){
+  makeTree(x+(Math.random()-.5)*7,z+(Math.random()-.5)*7,.65);
+ }
+ const pond= new THREE.Mesh(
+  new THREE.CircleGeometry(1.6,24),
+  new THREE.MeshStandardMaterial({
+   color:0x42a9c8,roughness:.2,metalness:.25
+  })
+ );
+ pond.rotation.x=-Math.PI/2;
+ pond.position.set(x,.11,z);
+ scene.add(pond);
+}
+
+// City layout: 5 x 5 blocks
+const positions=[-24,-12,0,12,24];
+let count=0;
+
+for(let ix=0;ix<5;ix++){
+ for(let iz=0;iz<5;iz++){
+  const x=positions[ix],z=positions[iz];
+
+  if(ix===2&&iz===2){
+   makePark(x,z);
+   continue;
+  }
+
+  let type;
+  if(ix===0) type=6;
+  else if(ix===1) type=[0,5,6,0,6][iz];
+  else if(ix===2) type=[1,0,2,4,0][iz];
+  else if(ix===3) type=[1,3,2,0,5][iz];
+  else type=[0,7,3,0,6][iz];
+
+  makeBuilding(x,z,type);
+  count++;
+ }
+}
+
+// Street lights
+const lampMat=mat(0x26323a,.45,.7);
+const bulbMat=new THREE.MeshStandardMaterial({
+ color:0xffe5a1,emissive:0xffc75e,emissiveIntensity:.8
+});
+for(let i=-30;i<=30;i+=12){
+ for(let j=-24;j<=24;j+=12){
+  for(let side of [-1,1]){
+   let x=i+side*3.1,z=j+3;
+   cylinder(scene,x,1.5,z,.07,.07,3,lampMat,7);
+   box(scene,x,3,z,.55,.12,.25,lampMat);
+   box(scene,x,2.9,z+.1,.3,.08,.18,bulbMat,false);
+  }
+ }
+}
+
+// Cars
+const carColors=[
+ 0xd83e38,0xf0d14c,0x2478b9,0xe9e9e9,0x202a35
+];
+
+function makeCar(z,offset,color){
+ const g=new THREE.Group();
+ const body=mat(color,.35,.25);
+ box(g,0,.48,0,2.1,.65,1.05,body);
+ box(g,-.05,.94,0,1.1,.48,.9,glass);
+ for(let side of [-1,1]){
+  for(let x of [-.65,.65]){
+   const wheel=cylinder(g,x,.25,side*.53,.22,.22,.15,dark,10);
+   wheel.rotation.z=Math.PI/2;
+  }
+ }
+ g.position.set(offset,.05,z);
+ scene.add(g);
+ cars.push({group:g,speed:.07+Math.random()*.04});
+}
+
+for(let r of [-30,-18,-6,6,18,30]){
+ for(let n=0;n<2;n++){
+  makeCar(r+(n?1.1:-1.1),-35+Math.random()*70,carColors[(cars.length)%carColors.length]);
+ }
+}
+
+// Population and economy
+let money=1000000000;
+let population=buildings.reduce((a,b)=>a+b.type.people,0);
+let income=buildings.reduce((a,b)=>a+b.type.income,0);
+
+function updateUI(){
+ document.getElementById("money").textContent=
+  "💰 $"+money.toLocaleString("en-US");
+ document.getElementById("stats").innerHTML=
+  "👥 Dân số: "+population.toLocaleString("en-US")+
+  "<br>🏢 Công trình: "+buildings.length+
+  "<br>📈 Thu nhập: $"+income.toLocaleString("en-US")+"/s";
+}
+updateUI();
+
+// Building selection
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+
+renderer.domElement.addEventListener("pointerdown",e=>{
+ pointer.x=(e.clientX/innerWidth)*2-1;
+ pointer.y=-(e.clientY/innerHeight)*2+1;
+ raycaster.setFromCamera(pointer,camera);
+ const hits=raycaster.intersectObjects(scene.children,true);
+ for(const hit of hits){
+  const found=buildings.find(b=>{
+   let node=hit.object;
+   while(node&&node!==b.group)node=node.parent;
+   return node===b.group;
+  });
+  if(found){
+   const info=document.getElementById("info");
+   info.style.display="block";
+   info.innerHTML="🏢 <b>"+found.type.name+"</b><br>"+
+    "Dân số: "+found.type.people+
+    " · Thu nhập: $"+found.type.income.toLocaleString("en-US")+"/s";
+   clearTimeout(window.infoTimer);
+   window.infoTimer=setTimeout(()=>info.style.display="none",3500);
+   break;
+  }
+ }
+});
+
+// New building
+function addBuilding(){
+ const spots=[];
+ for(let x of positions){
+  for(let z of positions){
+   if(!buildings.some(b=>b.x===x&&b.z===z)&&!(x===0&&z===0)){
+    spots.push({x,z});
+   }
+  }
+ }
+ if(!spots.length){
+  alert("Khu đất thử nghiệm đã được xây kín!");
+  return;
+ }
+ const p=spots[Math.floor(Math.random()*spots.length)];
+ const type=Math.floor(Math.random()*types.length);
+ makeBuilding(p.x,p.z,type);
+ population+=types[type].people;
+ income+=types[type].income;
+ updateUI();
+}
+window.addBuilding=addBuilding;
+
+function addMoney(){
+ money+=100000000;
+ updateUI();
+}
+window.addMoney=addMoney;
+
+// Day and night
+let night=false;
+function toggleNight(){
+ night=!night;
+ if(night){
+  scene.background=new THREE.Color(0x101b35);
+  scene.fog.color.set(0x101b35);
+  hemi.intensity=.38;
+  sun.intensity=.35;
+  renderer.toneMappingExposure=.8;
+  windows.forEach(w=>{
+   w.material.emissive.set(0xffc85a);
+   w.material.emissiveIntensity=1.5;
+  });
+  bulbMat.emissiveIntensity=2.5;
+ }else{
+  scene.background=new THREE.Color(0x9bc7e5);
+  scene.fog.color.set(0x9bc7e5);
+  hemi.intensity=2;
+  sun.intensity=3.2;
+  renderer.toneMappingExposure=1.15;
+  windows.forEach(w=>{
+   w.material.emissive.set(0x172d39);
+   w.material.emissiveIntensity=.2;
+  });
+  bulbMat.emissiveIntensity=.8;
+ }
+}
+window.toggleNight=toggleNight;
+
+function rotateCity(){
+ const p=camera.position.clone();
+ camera.position.set(p.z,p.y,-p.x);
+ controls.update();
+}
+window.rotateCity=rotateCity;
+
+function zoomIn(){
+ camera.position.multiplyScalar(.85);
+ controls.update();
+}
+function zoomOut(){
+ camera.position.multiplyScalar(1.17);
+ controls.update();
+}
+window.zoomIn=zoomIn;
+window.zoomOut=zoomOut;
+
+// Animation
+let last=0;
+function animate(time){
+ requestAnimationFrame(animate);
+ const dt=Math.min((time-last)/16.67,2);
+ last=time;
+
+ cars.forEach(c=>{
+  c.group.position.x+=c.speed*dt;
+  if(c.group.position.x>36)c.group.position.x=-36;
+ });
+
+ controls.update();
+ renderer.render(scene,camera);
+}
+animate(0);
+
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+
+</script>
+</body>
+</html>
